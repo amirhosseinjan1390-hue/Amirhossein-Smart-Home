@@ -29,3 +29,9 @@ jobs:
             --fqbn esp32:esp32:esp32s3 \
             --libraries "$HOME/Arduino/libraries" \
             Amirhossein_Smart_Home
+- name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: ESP32-Firmware
+          path: Amirhossein_Smart_Home/build/*.bin
+          if-no-files-found: warn
