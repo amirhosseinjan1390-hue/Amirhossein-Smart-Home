@@ -20,18 +20,14 @@ jobs:
           arduino-cli core install esp32:esp32
 
       - name: Install TFT_eSPI library
-        run: |
-          arduino-cli lib install TFT_eSPI
+        run: arduino-cli lib install TFT_eSPI
 
       - name: Compile project
-        run: |
-          arduino-cli compile \
-            --fqbn esp32:esp32:esp32s3 \
-            --libraries "$HOME/Arduino/libraries" \
-            Amirhossein_Smart_Home
-- name: Upload firmware
+        run: arduino-cli compile --fqbn esp32:esp32:esp32s3 --output-dir build Amirhossein_Smart_Home
+
+      - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
           name: ESP32-Firmware
-          path: Amirhossein_Smart_Home/build/*.bin
-          if-no-files-found: warn
+          path: build/*.bin
+          if-no-files-found: error
