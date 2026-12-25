@@ -1,7 +1,11 @@
-name: Build ESP32 Smart Home
+name: Build ESPHome Smart Home
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "esphome.yaml"
+      - ".github/workflows/build.yml"
 
 jobs:
   build:
@@ -11,23 +15,20 @@ jobs:
       - name: Download project
         uses: actions/checkout@v4
 
-      - name: Install Arduino CLI
-        uses: arduino/setup-arduino-cli@v2
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-      - name: Install ESP32 platform
-        run: |
-          arduino-cli core update-index
-          arduino-cli core install esp32:esp32
+      - name: Install ESPHome
+        run: pip install esphome
 
-      - name: Install TFT_eSPI library
-        run: arduino-cli lib install TFT_eSPI
-
-      - name: Compile project
-        run: arduino-cli compile --fqbn esp32:esp32:esp32s3 --output-dir build Amirhossein_Smart_Home
+      - name: Validate and compile ESPHome
+        run: esphome compile esphome.yaml
 
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
-          name: ESP32-Firmware
-          path: build/*.bin
+          name: ESPHome-Firmware
+          path: .esphome/build/**/firmware*.bin
           if-no-files-found: error
