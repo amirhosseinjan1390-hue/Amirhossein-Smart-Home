@@ -20,6 +20,26 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Create ESPHome secrets
+        env:
+          WIFI_SSID: ${{ secrets.WIFI_SSID }}
+          WIFI_PASSWORD: ${{ secrets.WIFI_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+
+          ssid = os.environ.get("WIFI_SSID", "")
+          password = os.environ.get("WIFI_PASSWORD", "")
+
+          if not ssid or not password:
+              raise SystemExit("Wi-Fi secrets are missing.")
+
+          with open("secrets.yaml", "w", encoding="utf-8") as f:
+              f.write("wifi_ssid: " + json.dumps(ssid) + "\n")
+              f.write("wifi_password: " + json.dumps(password) + "\n")
+          PY
+
       - name: Install ESPHome
         run: pip install esphome
 
