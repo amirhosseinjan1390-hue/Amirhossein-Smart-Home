@@ -1,0 +1,78 @@
+# Amirhossein Smart Home - ESPHome starter
+# Hardware: ESP32-S3 N16R8 + ZJY350S110TTG11 (ILI9488) + XPT2046
+#
+# IMPORTANT:
+# - GPIO assignments below are PROVISIONAL, based on the visible labels
+#   on the user's 38-pin ESP32-S3 board. Do not wire or flash until checked.
+# - This file does not configure relays or mains-voltage equipment.
+# - Display/touch voltage compatibility has NOT been verified.
+# - Touch calibration values are placeholders and must be calibrated later.
+
+esphome:
+  name: amirhossein-smart-home
+  friendly_name: Amirhossein Smart Home
+
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: "YOUR_WIFI_NAME"
+  password: "YOUR_WIFI_PASSWORD"
+  ap:
+    ssid: "Amirhossein-SmartHome"
+    password: "change-this-password"
+
+captive_portal:
+
+spi:
+  clk_pin: GPIO18
+  mosi_pin: GPIO17
+  miso_pin: GPIO16
+
+display:
+  - platform: ili9xxx
+    model: ILI9488
+    cs_pin: GPIO15
+    dc_pin: GPIO5
+    reset_pin: GPIO4
+    rotation: 0
+    dimensions:
+      width: 320
+      height: 480
+    invert_colors: false
+    update_interval: 1s
+    lambda: |-
+      it.fill(Color::BLACK);
+      it.printf(160, 30, id(title_font), Color::WHITE, TextAlign::TOP_CENTER, "Amirhossein Smart Home");
+      it.printf(160, 100, id(body_font), Color(0, 200, 255), TextAlign::TOP_CENTER, "ESPHome display test");
+      it.printf(160, 150, id(body_font), Color::WHITE, TextAlign::TOP_CENTER, "ILI9488 + XPT2046");
+
+font:
+  - file: "gfonts://Roboto"
+    id: title_font
+    size: 22
+  - file: "gfonts://Roboto"
+    id: body_font
+    size: 18
+
+touchscreen:
+  - platform: xpt2046
+    id: home_touch
+    cs_pin: GPIO7
+    interrupt_pin: GPIO6
+    update_interval: 50ms
+    threshold: 400
+    calibration:
+      x_min: 280
+      x_max: 3860
+      y_min: 340
+      y_max: 3860
